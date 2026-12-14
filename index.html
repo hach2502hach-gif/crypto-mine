@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRYPTO MINE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial;text-align:center}
+header{padding:25px;color:#ff3030;font-size:28px;font-weight:bold}
+main{padding:20px}
+.card{background:#191919;border:1px solid #ff3030;border-radius:18px;padding:22px;margin:15px auto;max-width:420px}
+button{background:#ed2020;color:white;border:0;border-radius:12px;padding:14px 25px;font-size:17px;font-weight:bold;margin:8px}
+input{display:block;width:100%;padding:14px;margin:12px 0;border-radius:10px;border:1px solid #555;background:#222;color:white}
+.coin{font-size:48px;margin:15px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>CRYPTO MINE</header>
+<main>
+<div class="card" id="login">
+<h2>Добро пожаловать</h2>
+<input id="email" type="email" placeholder="Твоя почта">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="register()">Регистрация</button>
+<button onclick="loginUser()">Войти</button>
+<p id="message"></p>
+</div>
+<div class="card" id="dashboard" hidden>
+<h2>Мой кабинет</h2>
+<div class="coin">₿</div>
+<h3>Баланс: <span id="balance">0</span></h3>
+<p>CRYPTO MINE</p>
+<small>Демонстрационный интерфейс. Реального майнинга пока нет.</small>
+<button onclick="logout()">Выйти</button>
+</div>
+</main>
+<script>
+function register(){
+document.getElementById('message').textContent=
+'Регистрация подключается на следующем этапе.';
+}
+function loginUser(){
+document.getElementById('message').textContent=
+'Авторизация подключается на следующем этапе.';
+}
+function logout(){
+document.getElementById('dashboard').hidden=true;
+document.getElementById('login').hidden=false;
+}
+</script>
+</body>
+</html>
