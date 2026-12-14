@@ -10,27 +10,21 @@
 body{margin:0;background:#090909;color:white;font-family:Arial}
 header{background:#180606;padding:22px;text-align:center;border-bottom:2px solid #ed2929}
 h1{color:#ff3939;margin:0}
-header p{color:#aaa}
 main{max-width:480px;margin:auto;padding:15px}
 .panel{background:#191919;border:1px solid #383838;border-radius:14px;padding:18px;margin-bottom:15px}
 h2{color:#ff4545;text-align:center}
 input{width:100%;padding:14px;margin:7px 0;background:#090909;color:white;border:1px solid #444;border-radius:8px}
-button{width:100%;padding:14px;margin:6px 0;background:#e32626;color:white;border:0;border-radius:8px;font-weight:bold;font-size:15px}
-.secondary{background:#333}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.menu button{background:#262626;border:1px solid #e32626}
+button{width:100%;padding:14px;margin:6px 0;background:#e32626;color:white;border:0;border-radius:8px;font-weight:bold}
+.secondary,.menu button{background:#292929}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat{padding:15px;background:#101010;border-radius:10px;text-align:center;margin:10px 0}
-.stat strong{display:block;color:#ff3838;font-size:22px;margin-top:8px}
+.stat strong{display:block;color:#ff3838;margin-top:8px;overflow-wrap:anywhere}
 .hidden{display:none}
-.notice{color:#aaa;font-size:13px;line-height:1.5;text-align:center}
-.status{text-align:center;color:#ff7777;font-size:13px}
+.notice,.status{color:#aaa;font-size:13px;line-height:1.5;text-align:center}
 </style>
 </head>
 <body>
-<header>
-<h1>CRYPTO MINE</h1>
-<p>Криптовалютная платформа</p>
-</header>
+<header><h1>CRYPTO MINE</h1><p>Криптовалютная платформа</p></header>
 <main>
 <section class="panel" id="auth">
 <h2>Вход в аккаунт</h2>
@@ -45,53 +39,49 @@ button{width:100%;padding:14px;margin:6px 0;background:#e32626;color:white;borde
 <section id="dashboard" class="hidden">
 <div class="panel">
 <h2>Личный кабинет</h2>
-<div class="stat">Пользователь<strong id="userEmail">—</strong></div>
+<div class="stat">Пользователь<strong id="userEmail"></strong></div>
 <div class="menu">
 <button onclick="showPage('home')">Главная</button>
-<button onclick="showPage('wallet')">Мой кошелёк</button>
+<button onclick="showPage('wallet')">Кошелёк</button>
 <button onclick="showPage('coins')">Криптовалюты</button>
 <button onclick="showPage('mining')">Майнинг</button>
-<button onclick="showPage('referrals')">Пригласить друзей</button>
-<button onclick="showPage('profile')">Мой профиль</button>
+<button onclick="showPage('referrals')">Друзья</button>
+<button onclick="showPage('profile')">Профиль</button>
 </div>
 </div>
-
 <div class="panel" id="home">
 <h2>Главная</h2>
 <div class="stat">Баланс<strong>0.00000000</strong></div>
 <div class="stat">Статус<strong>Ожидание подключения</strong></div>
 <p class="notice">Добро пожаловать в CRYPTO MINE!</p>
 </div>
-
 <div class="panel hidden" id="wallet">
-<h2>Мой кошелёк</h2>
-<div class="stat">Текущий баланс<strong>0.00000000</strong></div>
-<p class="notice">Подключение реальных выплат ещё не настроено.</p>
+<h2>Кошелёк</h2>
+<div class="stat">Баланс<strong>0.00000000</strong></div>
+<p class="notice">Реальные выплаты пока не подключены.</p>
 </div>
-
 <div class="panel hidden" id="coins">
 <h2>Криптовалюты</h2>
-<div class="stat">Bitcoin (BTC)<strong>BTC</strong></div>
-<div class="stat">Ethereum (ETH)<strong>ETH</strong></div>
-<div class="stat">Litecoin (LTC)<strong>LTC</strong></div>
-<div class="stat">Dogecoin (DOGE)<strong>DOGE</strong></div>
+<div class="stat">Bitcoin (BTC)</div>
+<div class="stat">Ethereum (ETH)</div>
+<div class="stat">Litecoin (LTC)</div>
+<div class="stat">Dogecoin (DOGE)</div>
 </div>
-
 <div class="panel hidden" id="mining">
 <h2>Майнинг</h2>
-<div class="stat">Состояние<strong>Не подключён</strong></div>
-<p class="notice">Реальный майнинг требует подключения оборудования и серверной части. Баланс пока не начисляется.</p>
+<div class="stat">Статус<strong>Не подключён</strong></div>
+<p class="notice">Реальный майнинг требует оборудования и серверной части.</p>
 </div>
-
 <div class="panel hidden" id="referrals">
-<h2>Реферальная система</h2>
-<p class="notice">Реферальные ссылки будут подключены после настройки базы пользователей.</p>
+<h2>Друзья</h2>
+<p class="notice">Реферальная система будет подключена отдельно.</p>
 </div>
-
 <div class="panel hidden" id="profile">
 <h2>Мой профиль</h2>
-<div class="stat">Электронная почта<strong id="profileEmail">—</strong></div>
-<button id="logout" class="secondary">Выйти из аккаунта</button>
+<input id="name" placeholder="Твоё имя">
+<button id="saveProfile">Сохранить профиль</button>
+<p class="status" id="profileMessage"></p>
+<button id="logout" class="secondary">Выйти</button>
 </div>
 <p class="status" id="accountMessage"></p>
 </section>
@@ -104,6 +94,9 @@ import {
  signInWithEmailAndPassword,GoogleAuthProvider,
  signInWithPopup,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {
+ getFirestore,doc,setDoc,getDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const firebaseConfig={
  apiKey:"AIzaSyCUAthvFHdS5h-VAq0qftqQRpWc8sA_dLs",
@@ -116,58 +109,92 @@ const firebaseConfig={
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
+const db=getFirestore(app);
 const provider=new GoogleAuthProvider();
-
 const $=id=>document.getElementById(id);
+
 function errorText(e){
  const errors={
  "auth/email-already-in-use":"Эта почта уже зарегистрирована.",
  "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
- "auth/invalid-email":"Проверьте электронную почту.",
+ "auth/invalid-email":"Проверь электронную почту.",
  "auth/invalid-credential":"Неверная почта или пароль.",
- "auth/unauthorized-domain":"Домен сайта не разрешён в Firebase."
+ "auth/unauthorized-domain":"Домен сайта не разрешён в Firebase.",
+ "permission-denied":"Нет доступа к базе. Проверь правила Firestore."
  };
  return errors[e.code]||e.message;
 }
 
+async function saveUserProfile(user){
+ const ref=doc(db,"users",user.uid);
+ const snap=await getDoc(ref);
+ if(!snap.exists()){
+  await setDoc(ref,{
+   name:user.displayName||"Пользователь",
+   email:user.email||"",
+   createdAt:serverTimestamp()
+  });
+ }
+ const profile=await getDoc(ref);
+ $("name").value=profile.data()?.name||user.displayName||"";
+}
+
 $("register").onclick=async()=>{
- $("message").textContent="Регистрация...";
+ $("message").textContent="Создаём аккаунт...";
  try{
- await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
  }catch(e){$("message").textContent=errorText(e);}
 };
 
 $("login").onclick=async()=>{
- $("message").textContent="Вход...";
+ $("message").textContent="Выполняем вход...";
  try{
- await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
  }catch(e){$("message").textContent=errorText(e);}
 };
 
 $("google").onclick=async()=>{
- $("message").textContent="Подключаем Google...";
+ $("message").textContent="Открываем Google...";
  try{
- await signInWithPopup(auth,provider);
+  await signInWithPopup(auth,provider);
  }catch(e){$("message").textContent=errorText(e);}
+};
+
+$("saveProfile").onclick=async()=>{
+ const user=auth.currentUser;
+ if(!user)return;
+ try{
+  await setDoc(doc(db,"users",user.uid),{
+   name:$("name").value.trim(),
+   email:user.email||""
+  },{merge:true});
+  $("profileMessage").textContent="Профиль сохранён!";
+ }catch(e){$("profileMessage").textContent=errorText(e);}
 };
 
 $("logout").onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,user=>{
- if(user){
+onAuthStateChanged(auth,async user=>{
+ if(!user){
+  $("auth").classList.remove("hidden");
+  $("dashboard").classList.add("hidden");
+  return;
+ }
  $("auth").classList.add("hidden");
  $("dashboard").classList.remove("hidden");
  $("userEmail").textContent=user.email||"Google аккаунт";
- $("profileEmail").textContent=user.email||"Google аккаунт";
- }else{
- $("auth").classList.remove("hidden");
- $("dashboard").classList.add("hidden");
+ $("accountMessage").textContent="Загружаем профиль...";
+ try{
+  await saveUserProfile(user);
+  $("accountMessage").textContent="Профиль загружен";
+ }catch(e){
+  $("accountMessage").textContent="Ошибка профиля: "+errorText(e);
  }
 });
 
 window.showPage=id=>{
  ["home","wallet","coins","mining","referrals","profile"].forEach(page=>{
- $(page).classList.toggle("hidden",page!==id);
+  $(page).classList.toggle("hidden",page!==id);
  });
 };
 </script>
