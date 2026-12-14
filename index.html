@@ -1,60 +1,418 @@
 
-rules_version = '2';
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRYPTO MINE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{background:#190606;padding:22px;text-align:center;border-bottom:2px solid #ed2929}
+h1{color:#ff3939;margin:0}
+header p{color:#aaa}
+main{max-width:500px;margin:auto;padding:14px}
+.panel{background:#191919;border:1px solid #383838;border-radius:14px;padding:17px;margin-bottom:14px}
+h2{color:#ff4545;text-align:center}
+input{width:100%;padding:13px;margin:7px 0;background:#090909;color:white;border:1px solid #444;border-radius:8px}
+button{width:100%;padding:13px;margin:6px 0;background:#e32626;color:white;border:0;border-radius:8px;font-weight:bold}
+.secondary{background:#333}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.menu button{background:#292929;border:1px solid #a92222}
+.stat{padding:13px;background:#101010;border-radius:9px;text-align:center;margin:9px 0}
+.stat strong{display:block;color:#ff3838;margin-top:7px;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.notice,.status{color:#aaa;font-size:13px;line-height:1.5;text-align:center}
+.item{background:#101010;padding:12px;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.item a{color:#ff7777}
+.small{font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>CRYPTO MINE</h1>
+<p>Криптовалютная платформа</p>
+</header>
 
-service cloud.firestore {
-  match /databases/{database}/documents {
+<main>
+<section class="panel" id="auth">
+<h2>Вход в аккаунт</h2>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль">
+<button id="register">Создать аккаунт</button>
+<button id="login" class="secondary">Войти</button>
+<button id="google" class="secondary">Войти через Google</button>
+<p class="status" id="message"></p>
+</section>
 
-    function isOwner() {
-      return request.auth != null
-        && request.auth.uid == "BJb3uWaZhETH5oTnD5QKd9STro43";
-    }
+<section id="app" class="hidden">
+<div class="panel">
+<h2>Личный кабинет</h2>
+<div class="stat">Аккаунт<strong id="userEmail"></strong></div>
+<div class="menu">
+<button onclick="page('home')">Главная</button>
+<button onclick="page('wallet')">Кошелёк</button>
+<button onclick="page('coins')">Криптовалюты</button>
+<button onclick="page('mining')">Майнинг</button>
+<button onclick="page('referrals')">Рефералы</button>
+<button onclick="page('ads')">Реклама</button>
+<button onclick="page('profile')">Профиль</button>
+<button id="adminButton" class="hidden" onclick="page('admin')">Админ-панель</button>
+</div>
+</div>
 
-    match /users/{userId} {
-      allow read: if isOwner()
-        || (request.auth != null && request.auth.uid == userId);
+<div class="panel" id="home">
+<h2>Главная</h2>
+<div class="stat">Баланс<strong>0.00000000</strong></div>
+<div class="stat">Майнинг<strong>Не подключён</strong></div>
+<p class="notice">Добро пожаловать в CRYPTO MINE!</p>
+</div>
 
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.keys().hasOnly([
-          'name', 'email', 'createdAt'
-        ]);
+<div class="panel hidden" id="wallet">
+<h2>Мой кошелёк</h2>
+<div class="stat">Баланс<strong>0.00000000</strong></div>
+<p class="notice">Реальные выплаты пока не подключены.</p>
+</div>
 
-      allow update: if isOwner()
-        || (
-          request.auth != null
-          && request.auth.uid == userId
-          && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly(['name', 'email'])
-        );
+<div class="panel hidden" id="coins">
+<h2>Криптовалюты</h2>
+<div class="item">Bitcoin — BTC</div>
+<div class="item">Ethereum — ETH</div>
+<div class="item">Litecoin — LTC</div>
+<div class="item">Dogecoin — DOGE</div>
+</div>
 
-      allow delete: if false;
-    }
+<div class="panel hidden" id="mining">
+<h2>Майнинг</h2>
+<div class="stat">Статус<strong>Не подключён</strong></div>
+<p class="notice">Для реального майнинга нужны оборудование, сервер и проверка начислений.</p>
+</div>
 
-    match /ads/{adId} {
-      allow read: if true;
-      allow create, update, delete: if isOwner();
-    }
+<div class="panel hidden" id="referrals">
+<h2>Мои рефералы</h2>
+<p class="notice">Приглашай друзей по своей ссылке.</p>
+<input id="refLink" readonly>
+<button id="copyRef">Скопировать ссылку</button>
+<div class="stat">Приглашено пользователей<strong id="refCount">0</strong></div>
+<p class="status" id="refMessage"></p>
+</div>
 
-    match /referrals/{referralId} {
-      allow create: if request.auth != null
-        && request.auth.uid == referralId
-        && request.resource.data.keys().hasOnly([
-          'inviterUid', 'createdAt'
-        ])
-        && request.resource.data.inviterUid is string
-        && request.resource.data.inviterUid != request.auth.uid;
+<div class="panel hidden" id="ads">
+<h2>Реклама</h2>
+<p class="notice">Рекламные объявления платформы.</p>
+<div id="adList">Загрузка рекламы...</div>
+</div>
 
-      allow read: if isOwner()
-        || (
-          request.auth != null
-          && resource.data.inviterUid == request.auth.uid
-        )
-        || (
-          request.auth != null
-          && referralId == request.auth.uid
-        );
+<div class="panel hidden" id="profile">
+<h2>Мой профиль</h2>
+<input id="name" placeholder="Твоё имя">
+<button id="saveProfile">Сохранить профиль</button>
+<p class="status" id="profileMessage"></p>
+<button id="logout" class="secondary">Выйти из аккаунта</button>
+</div>
 
-      allow update, delete: if false;
-    }
-  }
+<div class="panel hidden" id="admin">
+<h2>Панель владельца</h2>
+<div class="stat">Пользователей<strong id="totalUsers">—</strong></div>
+<div class="stat">Реферальных приглашений<strong id="totalRefs">—</strong></div>
+
+<h3>Пользователи</h3>
+<button id="loadUsers" class="secondary">Обновить список пользователей</button>
+<div id="userList"></div>
+
+<h3>Добавить рекламу</h3>
+<input id="adTitle" placeholder="Название рекламы">
+<input id="adUrl" type="url" placeholder="Ссылка на рекламу">
+<button id="addAd">Добавить рекламу</button>
+<p class="status" id="adMessage"></p>
+
+<h3>Управление рекламой</h3>
+<div id="adminAdList"></div>
+</div>
+
+<p class="status" id="accountMessage"></p>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,GoogleAuthProvider,
+ signInWithPopup,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+ getFirestore,doc,setDoc,getDoc,collection,
+ getDocs,addDoc,deleteDoc,serverTimestamp,query,where
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCUAthvFHdS5h-VAq0qftqQRpWc8sA_dLs",
+ authDomain:"crypto-mine-55f31.firebaseapp.com",
+ projectId:"crypto-mine-55f31",
+ storageBucket:"crypto-mine-55f31.firebasestorage.app",
+ messagingSenderId:"183206787593",
+ appId:"1:183206787593:web:2082de90915cb13411d6d8"
+};
+
+const OWNER_UID="BJb3uWaZhETH5oTnD5QKd9STro43";
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const provider=new GoogleAuthProvider();
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+
+function errorText(e){
+ const map={
+ "auth/email-already-in-use":"Эта почта уже зарегистрирована.",
+ "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
+ "auth/invalid-email":"Проверь электронную почту.",
+ "auth/invalid-credential":"Неверная почта или пароль.",
+ "auth/unauthorized-domain":"Домен сайта не разрешён в Firebase.",
+ "permission-denied":"Нет доступа. Нужно проверить правила Firestore."
+ };
+ return map[e.code]||e.message;
 }
+
+$("register").onclick=async()=>{
+ $("message").textContent="Создаём аккаунт...";
+ try{
+  await createUserWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(e){$("message").textContent=errorText(e);}
+};
+
+$("login").onclick=async()=>{
+ $("message").textContent="Выполняем вход...";
+ try{
+  await signInWithEmailAndPassword(
+   auth,$("email").value.trim(),$("password").value
+  );
+ }catch(e){$("message").textContent=errorText(e);}
+};
+
+$("google").onclick=async()=>{
+ $("message").textContent="Открываем Google...";
+ try{
+  await signInWithPopup(auth,provider);
+ }catch(e){$("message").textContent=errorText(e);}
+};
+
+async function saveUser(user){
+ const ref=doc(db,"users",user.uid);
+ const snap=await getDoc(ref);
+
+ if(!snap.exists()){
+  await setDoc(ref,{
+   name:user.displayName||"Пользователь",
+   email:user.email||"",
+   createdAt:serverTimestamp()
+  });
+ }
+ const data=(await getDoc(ref)).data();
+ $("name").value=data.name||"";
+}
+
+async function registerReferral(user){
+ const inviter=new URLSearchParams(location.search).get("ref");
+ if(!inviter||inviter===user.uid)return;
+
+ const ref=doc(db,"referrals",user.uid);
+ const existing=await getDoc(ref);
+ if(existing.exists())return;
+
+ await setDoc(ref,{
+  inviterUid:inviter,
+  createdAt:serverTimestamp()
+ });
+}
+
+$("saveProfile").onclick=async()=>{
+ if(!currentUser)return;
+ try{
+  await setDoc(doc(db,"users",currentUser.uid),{
+   name:$("name").value.trim(),
+   email:currentUser.email||""
+  },{merge:true});
+  $("profileMessage").textContent="Профиль сохранён!";
+ }catch(e){$("profileMessage").textContent=errorText(e);}
+};
+
+$("copyRef").onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($("refLink").value);
+  $("refMessage").textContent="Ссылка скопирована!";
+ }catch(e){
+  $("refLink").select();
+  $("refMessage").textContent="Выдели ссылку и скопируй её.";
+ }
+};
+
+async function loadReferrals(){
+ const q=query(collection(db,"referrals"),where("inviterUid","==",currentUser.uid));
+ const snap=await getDocs(q);
+ $("refCount").textContent=snap.size;
+}
+
+async function loadAds(){
+ const snap=await getDocs(collection(db,"ads"));
+ const list=$("adList");
+ list.replaceChildren();
+
+ snap.forEach(item=>{
+  const ad=item.data();
+  if(ad.active!==true)return;
+
+  const box=document.createElement("div");
+  box.className="item";
+  const title=document.createElement("p");
+  title.textContent=ad.title||"Реклама";
+  const link=document.createElement("a");
+  link.href=ad.url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="Открыть рекламу";
+  box.append(title,link);
+  list.append(box);
+ });
+
+ if(!list.children.length)list.textContent="Пока рекламных объявлений нет.";
+}
+
+async function loadAdmin(){
+ if(!currentUser||currentUser.uid!==OWNER_UID)return;
+
+ try{
+  const [users,refs,ads]=await Promise.all([
+   getDocs(collection(db,"users")),
+   getDocs(collection(db,"referrals")),
+   getDocs(collection(db,"ads"))
+  ]);
+
+  $("totalUsers").textContent=users.size;
+  $("totalRefs").textContent=refs.size;
+
+  const userList=$("userList");
+  userList.replaceChildren();
+
+  users.forEach(item=>{
+   const u=item.data();
+   const box=document.createElement("div");
+   box.className="item";
+   box.textContent=(u.name||"Пользователь")+" — "+(u.email||"");
+   userList.append(box);
+  });
+
+  const adList=$("adminAdList");
+  adList.replaceChildren();
+
+  ads.forEach(item=>{
+   const ad=item.data();
+   const box=document.createElement("div");
+   box.className="item";
+   const title=document.createElement("p");
+   title.textContent=(ad.title||"Реклама")+" — "+(ad.active?"Активна":"Выключена");
+   const toggle=document.createElement("button");
+   toggle.className="secondary";
+   toggle.textContent=ad.active?"Выключить":"Включить";
+   toggle.onclick=async()=>{
+    try{
+     await setDoc(doc(db,"ads",item.id),{active:!ad.active},{merge:true});
+     await loadAdmin();
+     await loadAds();
+    }catch(e){$("adMessage").textContent=errorText(e);}
+   };
+   const remove=document.createElement("button");
+   remove.className="secondary";
+   remove.textContent="Удалить";
+   remove.onclick=async()=>{
+    if(!confirm("Удалить это объявление?"))return;
+    try{
+     await deleteDoc(doc(db,"ads",item.id));
+     await loadAdmin();
+     await loadAds();
+    }catch(e){$("adMessage").textContent=errorText(e);}
+   };
+   box.append(title,toggle,remove);
+   adList.append(box);
+  });
+
+ }catch(e){
+  $("accountMessage").textContent="Ошибка админ-панели: "+errorText(e);
+ }
+}
+
+$("addAd").onclick=async()=>{
+ if(!currentUser||currentUser.uid!==OWNER_UID)return;
+ const title=$("adTitle").value.trim();
+ const url=$("adUrl").value.trim();
+
+ if(!title||!url){
+  $("adMessage").textContent="Заполни название и ссылку.";
+  return;
+ }
+ try{
+  const parsed=new URL(url);
+  if(!["https:","http:"].includes(parsed.protocol))throw new Error();
+  await addDoc(collection(db,"ads"),{
+   title,url:parsed.href,active:true,
+   createdAt:serverTimestamp()
+  });
+  $("adTitle").value="";
+  $("adUrl").value="";
+  $("adMessage").textContent="Реклама добавлена!";
+  await loadAdmin();
+  await loadAds();
+ }catch(e){
+  $("adMessage").textContent=errorText(e);
+ }
+};
+
+$("loadUsers").onclick=loadAdmin;
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+
+ if(!user){
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("userEmail").textContent=user.email||"Google аккаунт";
+ $("refLink").value=location.origin+location.pathname+"?ref="+user.uid;
+
+ const isOwner=user.uid===OWNER_UID;
+ $("adminButton").classList.toggle("hidden",!isOwner);
+
+ try{
+  await saveUser(user);
+  await registerReferral(user);
+  await loadReferrals();
+  await loadAds();
+  $("accountMessage").textContent="Профиль загружен.";
+  if(isOwner)await loadAdmin();
+ }catch(e){
+  $("accountMessage").textContent="Ошибка: "+errorText(e);
+ }
+});
+
+window.page=id=>{
+ const pages=["home","wallet","coins","mining","referrals","ads","profile","admin"];
+ if(id==="admin"&&(!currentUser||currentUser.uid!==OWNER_UID))return;
+ pages.forEach(p=>$(p).classList.toggle("hidden",p!==id));
+ if(id==="admin")loadAdmin();
+ if(id==="ads")loadAds();
+ if(id==="referrals")loadReferrals();
+};
+</script>
+</body>
+</html>
