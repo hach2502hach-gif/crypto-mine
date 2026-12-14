@@ -1,202 +1,60 @@
 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRYPTO MINE</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial}
-header{background:#180606;padding:22px;text-align:center;border-bottom:2px solid #ed2929}
-h1{color:#ff3939;margin:0}
-main{max-width:480px;margin:auto;padding:15px}
-.panel{background:#191919;border:1px solid #383838;border-radius:14px;padding:18px;margin-bottom:15px}
-h2{color:#ff4545;text-align:center}
-input{width:100%;padding:14px;margin:7px 0;background:#090909;color:white;border:1px solid #444;border-radius:8px}
-button{width:100%;padding:14px;margin:6px 0;background:#e32626;color:white;border:0;border-radius:8px;font-weight:bold}
-.secondary,.menu button{background:#292929}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stat{padding:15px;background:#101010;border-radius:10px;text-align:center;margin:10px 0}
-.stat strong{display:block;color:#ff3838;margin-top:8px;overflow-wrap:anywhere}
-.hidden{display:none}
-.notice,.status{color:#aaa;font-size:13px;line-height:1.5;text-align:center}
-</style>
-</head>
-<body>
-<header><h1>CRYPTO MINE</h1><p>Криптовалютная платформа</p></header>
-<main>
-<section class="panel" id="auth">
-<h2>Вход в аккаунт</h2>
-<input id="email" type="email" placeholder="Электронная почта">
-<input id="password" type="password" placeholder="Пароль">
-<button id="register">Создать аккаунт</button>
-<button id="login" class="secondary">Войти</button>
-<button id="google" class="secondary">Войти через Google</button>
-<p class="status" id="message"></p>
-</section>
+rules_version = '2';
 
-<section id="dashboard" class="hidden">
-<div class="panel">
-<h2>Личный кабинет</h2>
-<div class="stat">Пользователь<strong id="userEmail"></strong></div>
-<div class="menu">
-<button onclick="showPage('home')">Главная</button>
-<button onclick="showPage('wallet')">Кошелёк</button>
-<button onclick="showPage('coins')">Криптовалюты</button>
-<button onclick="showPage('mining')">Майнинг</button>
-<button onclick="showPage('referrals')">Друзья</button>
-<button onclick="showPage('profile')">Профиль</button>
-</div>
-</div>
-<div class="panel" id="home">
-<h2>Главная</h2>
-<div class="stat">Баланс<strong>0.00000000</strong></div>
-<div class="stat">Статус<strong>Ожидание подключения</strong></div>
-<p class="notice">Добро пожаловать в CRYPTO MINE!</p>
-</div>
-<div class="panel hidden" id="wallet">
-<h2>Кошелёк</h2>
-<div class="stat">Баланс<strong>0.00000000</strong></div>
-<p class="notice">Реальные выплаты пока не подключены.</p>
-</div>
-<div class="panel hidden" id="coins">
-<h2>Криптовалюты</h2>
-<div class="stat">Bitcoin (BTC)</div>
-<div class="stat">Ethereum (ETH)</div>
-<div class="stat">Litecoin (LTC)</div>
-<div class="stat">Dogecoin (DOGE)</div>
-</div>
-<div class="panel hidden" id="mining">
-<h2>Майнинг</h2>
-<div class="stat">Статус<strong>Не подключён</strong></div>
-<p class="notice">Реальный майнинг требует оборудования и серверной части.</p>
-</div>
-<div class="panel hidden" id="referrals">
-<h2>Друзья</h2>
-<p class="notice">Реферальная система будет подключена отдельно.</p>
-</div>
-<div class="panel hidden" id="profile">
-<h2>Мой профиль</h2>
-<input id="name" placeholder="Твоё имя">
-<button id="saveProfile">Сохранить профиль</button>
-<p class="status" id="profileMessage"></p>
-<button id="logout" class="secondary">Выйти</button>
-</div>
-<p class="status" id="accountMessage"></p>
-</section>
-</main>
+service cloud.firestore {
+  match /databases/{database}/documents {
 
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
-import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,GoogleAuthProvider,
- signInWithPopup,signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import {
- getFirestore,doc,setDoc,getDoc,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid == "BJb3uWaZhETH5oTnD5QKd9STro43";
+    }
 
-const firebaseConfig={
- apiKey:"AIzaSyCUAthvFHdS5h-VAq0qftqQRpWc8sA_dLs",
- authDomain:"crypto-mine-55f31.firebaseapp.com",
- projectId:"crypto-mine-55f31",
- storageBucket:"crypto-mine-55f31.firebasestorage.app",
- messagingSenderId:"183206787593",
- appId:"1:183206787593:web:2082de90915cb13411d6d8"
-};
+    match /users/{userId} {
+      allow read: if isOwner()
+        || (request.auth != null && request.auth.uid == userId);
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const provider=new GoogleAuthProvider();
-const $=id=>document.getElementById(id);
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'createdAt'
+        ]);
 
-function errorText(e){
- const errors={
- "auth/email-already-in-use":"Эта почта уже зарегистрирована.",
- "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
- "auth/invalid-email":"Проверь электронную почту.",
- "auth/invalid-credential":"Неверная почта или пароль.",
- "auth/unauthorized-domain":"Домен сайта не разрешён в Firebase.",
- "permission-denied":"Нет доступа к базе. Проверь правила Firestore."
- };
- return errors[e.code]||e.message;
+      allow update: if isOwner()
+        || (
+          request.auth != null
+          && request.auth.uid == userId
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['name', 'email'])
+        );
+
+      allow delete: if false;
+    }
+
+    match /ads/{adId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    match /referrals/{referralId} {
+      allow create: if request.auth != null
+        && request.auth.uid == referralId
+        && request.resource.data.keys().hasOnly([
+          'inviterUid', 'createdAt'
+        ])
+        && request.resource.data.inviterUid is string
+        && request.resource.data.inviterUid != request.auth.uid;
+
+      allow read: if isOwner()
+        || (
+          request.auth != null
+          && resource.data.inviterUid == request.auth.uid
+        )
+        || (
+          request.auth != null
+          && referralId == request.auth.uid
+        );
+
+      allow update, delete: if false;
+    }
+  }
 }
-
-async function saveUserProfile(user){
- const ref=doc(db,"users",user.uid);
- const snap=await getDoc(ref);
- if(!snap.exists()){
-  await setDoc(ref,{
-   name:user.displayName||"Пользователь",
-   email:user.email||"",
-   createdAt:serverTimestamp()
-  });
- }
- const profile=await getDoc(ref);
- $("name").value=profile.data()?.name||user.displayName||"";
-}
-
-$("register").onclick=async()=>{
- $("message").textContent="Создаём аккаунт...";
- try{
-  await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
- }catch(e){$("message").textContent=errorText(e);}
-};
-
-$("login").onclick=async()=>{
- $("message").textContent="Выполняем вход...";
- try{
-  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
- }catch(e){$("message").textContent=errorText(e);}
-};
-
-$("google").onclick=async()=>{
- $("message").textContent="Открываем Google...";
- try{
-  await signInWithPopup(auth,provider);
- }catch(e){$("message").textContent=errorText(e);}
-};
-
-$("saveProfile").onclick=async()=>{
- const user=auth.currentUser;
- if(!user)return;
- try{
-  await setDoc(doc(db,"users",user.uid),{
-   name:$("name").value.trim(),
-   email:user.email||""
-  },{merge:true});
-  $("profileMessage").textContent="Профиль сохранён!";
- }catch(e){$("profileMessage").textContent=errorText(e);}
-};
-
-$("logout").onclick=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
- if(!user){
-  $("auth").classList.remove("hidden");
-  $("dashboard").classList.add("hidden");
-  return;
- }
- $("auth").classList.add("hidden");
- $("dashboard").classList.remove("hidden");
- $("userEmail").textContent=user.email||"Google аккаунт";
- $("accountMessage").textContent="Загружаем профиль...";
- try{
-  await saveUserProfile(user);
-  $("accountMessage").textContent="Профиль загружен";
- }catch(e){
-  $("accountMessage").textContent="Ошибка профиля: "+errorText(e);
- }
-});
-
-window.showPage=id=>{
- ["home","wallet","coins","mining","referrals","profile"].forEach(page=>{
-  $(page).classList.toggle("hidden",page!==id);
- });
-};
-</script>
-</body>
-</html>
