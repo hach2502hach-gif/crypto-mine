@@ -3,53 +3,136 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRYPTO MINE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial;text-align:center}
-header{padding:25px;color:#ff3030;font-size:28px;font-weight:bold}
-main{padding:20px}
-.card{background:#191919;border:1px solid #ff3030;border-radius:18px;padding:22px;margin:15px auto;max-width:420px}
-button{background:#ed2020;color:white;border:0;border-radius:12px;padding:14px 25px;font-size:17px;font-weight:bold;margin:8px}
-input{display:block;width:100%;padding:14px;margin:12px 0;border-radius:10px;border:1px solid #555;background:#222;color:white}
-.coin{font-size:48px;margin:15px}
-small{color:#aaa}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 10px;background:#160707;border-bottom:2px solid #e32626}
+h1{color:#ff3030;margin:0;font-size:30px}
+header p{color:#aaa;margin-bottom:0}
+main{max-width:440px;margin:25px auto;padding:15px}
+.panel{background:#171717;border:1px solid #333;border-radius:15px;padding:20px;margin-bottom:18px}
+h2{color:#ff4545;text-align:center;margin-top:0}
+input{width:100%;padding:14px;margin:7px 0;background:#080808;color:white;border:1px solid #444;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;margin-top:10px;background:#e32626;color:white;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+button:active{background:#a71919}
+.secondary{background:#333}
+.hidden{display:none}
+.status{text-align:center;color:#aaa;font-size:14px;margin-top:12px}
+.stat{background:#101010;padding:15px;border-radius:10px;margin:10px 0;text-align:center}
+.stat strong{display:block;color:#ff3838;font-size:23px;margin-top:7px}
+.notice{color:#bbb;font-size:13px;line-height:1.5;text-align:center}
 </style>
 </head>
 <body>
-<header>CRYPTO MINE</header>
+<header>
+<h1>CRYPTO MINE</h1>
+<p>Твоя крипто-платформа</p>
+</header>
+
 <main>
-<div class="card" id="login">
-<h2>Добро пожаловать</h2>
-<input id="email" type="email" placeholder="Твоя почта">
+<section class="panel" id="auth">
+<h2>Вход в аккаунт</h2>
+<input id="email" type="email" placeholder="Твоя электронная почта">
 <input id="password" type="password" placeholder="Пароль">
-<button onclick="register()">Регистрация</button>
-<button onclick="loginUser()">Войти</button>
-<p id="message"></p>
-</div>
-<div class="card" id="dashboard" hidden>
-<h2>Мой кабинет</h2>
-<div class="coin">₿</div>
-<h3>Баланс: <span id="balance">0</span></h3>
-<p>CRYPTO MINE</p>
-<small>Демонстрационный интерфейс. Реального майнинга пока нет.</small>
-<button onclick="logout()">Выйти</button>
-</div>
+<button id="register">Создать аккаунт</button>
+<button id="login" class="secondary">Войти</button>
+<p class="status" id="message">Зарегистрируйся или войди в аккаунт</p>
+</section>
+
+<section class="panel hidden" id="account">
+<h2>Личный кабинет</h2>
+<div class="stat">Твой аккаунт<strong id="userEmail">—</strong></div>
+<div class="stat">Баланс<strong>0.00000000</strong></div>
+<div class="stat">Статус майнинга<strong>Не запущен</strong></div>
+<p class="notice">Реальный майнинг пока не подключён. Баланс не является настоящей криптовалютой и не может быть выведен.</p>
+<button id="logout" class="secondary">Выйти из аккаунта</button>
+<p class="status" id="accountMessage"></p>
+</section>
 </main>
-<script>
-function register(){
-document.getElementById('message').textContent=
-'Регистрация подключается на следующем этапе.';
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCUAthvFHdS5h-VAq0qftqQRpWc8sA_dLs",
+ authDomain: "crypto-mine-55f31.firebaseapp.com",
+ projectId: "crypto-mine-55f31",
+ storageBucket: "crypto-mine-55f31.firebasestorage.app",
+ messagingSenderId: "183206787593",
+ appId: "1:183206787593:web:2082de90915cb13411d6d8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const message = document.getElementById("message");
+const authPanel = document.getElementById("auth");
+const accountPanel = document.getElementById("account");
+
+function showError(error) {
+ const messages = {
+  "auth/email-already-in-use":"Такая почта уже зарегистрирована.",
+  "auth/invalid-email":"Проверь электронную почту.",
+  "auth/weak-password":"Пароль должен содержать минимум 6 символов.",
+  "auth/invalid-credential":"Неверная почта или пароль.",
+  "auth/network-request-failed":"Проверь подключение к интернету.",
+  "auth/unauthorized-domain":"Нужно добавить домен сайта в Firebase."
+ };
+ return messages[error.code] || "Ошибка: " + error.message;
 }
-function loginUser(){
-document.getElementById('message').textContent=
-'Авторизация подключается на следующем этапе.';
-}
-function logout(){
-document.getElementById('dashboard').hidden=true;
-document.getElementById('login').hidden=false;
-}
+
+document.getElementById("register").onclick = async () => {
+ message.textContent = "Создаём аккаунт...";
+ try {
+  await createUserWithEmailAndPassword(
+   auth,
+   email.value.trim(),
+   password.value
+  );
+  message.textContent = "Аккаунт создан!";
+ } catch(error) {
+  message.textContent = showError(error);
+ }
+};
+
+document.getElementById("login").onclick = async () => {
+ message.textContent = "Выполняем вход...";
+ try {
+  await signInWithEmailAndPassword(
+   auth,
+   email.value.trim(),
+   password.value
+  );
+ } catch(error) {
+  message.textContent = showError(error);
+ }
+};
+
+document.getElementById("logout").onclick = async () => {
+ await signOut(auth);
+};
+
+onAuthStateChanged(auth, user => {
+ if(user) {
+  authPanel.classList.add("hidden");
+  accountPanel.classList.remove("hidden");
+  document.getElementById("userEmail").textContent = user.email;
+ } else {
+  accountPanel.classList.add("hidden");
+  authPanel.classList.remove("hidden");
+ }
+});
 </script>
 </body>
 </html>
